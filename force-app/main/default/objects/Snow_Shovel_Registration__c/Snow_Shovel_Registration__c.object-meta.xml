@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Snow Shovel Registration</label>
+    <pluralLabel>Snow Shovel Registrations</pluralLabel>
+    <nameField>
+        <label>Registration Number</label>
+        <type>AutoNumber</type>
+        <displayFormat>REG-{0000}</displayFormat>
+    </nameField>
+    <deploymentStatus>Deployed</deploymentStatus>
+    <sharingModel>ReadWrite</sharingModel>
+    <enableActivities>true</enableActivities>
+    <enableFeeds>false</enableFeeds>
+    <enableHistory>false</enableHistory>
+    <description>Product registration submitted by a customer for a purchased snow shovel, including proof of purchase.</description>
+</CustomObject>
