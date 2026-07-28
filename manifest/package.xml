@@ -17,13 +17,8 @@
         <name>EmailFolder</name>
     </types>
     <types>
-        <members>SnowShovelRegistrationController</members>
-        <members>SnowShovelRegistrationControllerTest</members>
-        <name>ApexClass</name>
-    </types>
-    <types>
-        <members>snowShovelRegistrationForm</members>
-        <name>LightningComponentBundle</name>
+        <members>Snow_Shovel_Registration</members>
+        <name>Flow</name>
     </types>
     <types>
         <members>Snow_Shovel_Registration_Access</members>
