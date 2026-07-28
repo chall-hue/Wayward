@@ -6,6 +6,7 @@
     </types>
     <types>
         <members>Snow_Shovel_Registration__c</members>
+        <members>RMA_Request__c</members>
         <name>CustomObject</name>
     </types>
     <types>
@@ -18,10 +19,12 @@
     </types>
     <types>
         <members>Snow_Shovel_Registration</members>
+        <members>RMA_Warranty_Request</members>
         <name>Flow</name>
     </types>
     <types>
         <members>Snow_Shovel_Registration_Access</members>
+        <members>RMA_Request_Access</members>
         <name>PermissionSet</name>
     </types>
     <version>60.0</version>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>RMA Request</label>
+    <pluralLabel>RMA Requests</pluralLabel>
+    <nameField>
+        <label>RMA Number</label>
+        <type>AutoNumber</type>
+        <displayFormat>RMA-{0000}</displayFormat>
+    </nameField>
+    <deploymentStatus>Deployed</deploymentStatus>
+    <sharingModel>ReadWrite</sharingModel>
+    <enableActivities>true</enableActivities>
+    <enableFeeds>false</enableFeeds>
+    <enableHistory>false</enableHistory>
+    <description>A customer-submitted return or warranty claim request for a purchased snow shovel.</description>
+</CustomObject>
