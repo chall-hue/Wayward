@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>Lead.Product_Interested_In__c</members>
+        <members>Case.Issue_Area__c</members>
+        <members>Case.Related_RMA_Request__c</members>
+        <members>Case.Related_Registration__c</members>
+        <name>CustomField</name>
+    </types>
+    <types>
+        <members>Snow_Shovel_Registration__c</members>
+        <members>RMA_Request__c</members>
+        <name>CustomObject</name>
+    </types>
+    <types>
+        <members>Lead Welcome/Lead Welcome Email</members>
+        <name>EmailTemplate</name>
+    </types>
+    <types>
+        <members>Lead Welcome</members>
+        <name>EmailFolder</name>
+    </types>
+    <types>
+        <members>Snow_Shovel_Registration</members>
+        <members>RMA_Warranty_Request</members>
+        <members>Report_a_Problem</members>
+        <name>Flow</name>
+    </types>
+    <types>
+        <members>Snow_Shovel_Registration_Access</members>
+        <members>RMA_Request_Access</members>
+        <members>Case_Intake_Guest_Access</members>
+        <members>Case_Support_Agent</members>
+        <name>PermissionSet</name>
+    </types>
+    <types>
+        <members>Case.Product_Issue</members>
+        <members>Case.Website_Form_Issue</members>
+        <name>RecordType</name>
+    </types>
+    <types>
+        <members>Product_Support_Queue</members>
+        <members>Web_Support_Queue</members>
+        <name>Queue</name>
+    </types>
+    <types>
+        <members>Case</members>
+        <name>AssignmentRules</name>
+    </types>
+    <version>60.0</version>
+</Package>

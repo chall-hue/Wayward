@@ -1,0 +1,520 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>60.0</apiVersion>
+    <environments>Default</environments>
+    <interviewLabel>RMA / Warranty Request {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>RMA Warranty Request</label>
+    <processType>Flow</processType>
+    <status>Active</status>
+
+    <start>
+        <locationX>50</locationX>
+        <locationY>50</locationY>
+        <connector>
+            <targetReference>Screen_ContactAndRequestType</targetReference>
+        </connector>
+    </start>
+
+    <!-- Screen 1: request type + shared contact/purchase info -->
+    <screens>
+        <name>Screen_ContactAndRequestType</name>
+        <label>Tell Us About Your Request</label>
+        <locationX>50</locationX>
+        <locationY>150</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>true</allowPause>
+        <connector>
+            <targetReference>Decision_RequestType</targetReference>
+        </connector>
+        <fields>
+            <name>RequestType</name>
+            <choiceReferences>Choice_Return</choiceReferences>
+            <choiceReferences>Choice_WarrantyClaim</choiceReferences>
+            <dataType>String</dataType>
+            <fieldType>RadioButtons</fieldType>
+            <isRequired>true</isRequired>
+            <fieldText>What would you like to do?</fieldText>
+        </fields>
+        <fields>
+            <name>FirstName</name>
+            <fieldType>InputField</fieldType>
+            <dataType>String</dataType>
+            <isRequired>true</isRequired>
+            <fieldText>First Name</fieldText>
+        </fields>
+        <fields>
+            <name>LastName</name>
+            <fieldType>InputField</fieldType>
+            <dataType>String</dataType>
+            <isRequired>true</isRequired>
+            <fieldText>Last Name</fieldText>
+        </fields>
+        <fields>
+            <name>Email</name>
+            <fieldType>InputField</fieldType>
+            <dataType>String</dataType>
+            <isRequired>true</isRequired>
+            <fieldText>Email</fieldText>
+        </fields>
+        <fields>
+            <name>Phone</name>
+            <fieldType>InputField</fieldType>
+            <dataType>String</dataType>
+            <isRequired>true</isRequired>
+            <fieldText>Phone Number</fieldText>
+        </fields>
+        <fields>
+            <name>ShovelSize</name>
+            <choiceReferences>Choice_14Inch</choiceReferences>
+            <choiceReferences>Choice_16Inch</choiceReferences>
+            <choiceReferences>Choice_18Inch</choiceReferences>
+            <choiceReferences>Choice_20Inch</choiceReferences>
+            <choiceReferences>Choice_Jumbo</choiceReferences>
+            <dataType>String</dataType>
+            <fieldType>DropdownBox</fieldType>
+            <isRequired>true</isRequired>
+            <fieldText>Shovel Size</fieldText>
+        </fields>
+        <fields>
+            <name>PurchaseDate</name>
+            <fieldType>InputField</fieldType>
+            <dataType>Date</dataType>
+            <isRequired>true</isRequired>
+            <fieldText>Purchase Date</fieldText>
+        </fields>
+        <fields>
+            <name>PurchaseLocation</name>
+            <fieldType>InputField</fieldType>
+            <dataType>String</dataType>
+            <isRequired>true</isRequired>
+            <fieldText>Location of Purchase</fieldText>
+        </fields>
+    </screens>
+
+    <!-- Branch based on request type -->
+    <decisions>
+        <name>Decision_RequestType</name>
+        <label>Return or Warranty Claim?</label>
+        <locationX>50</locationX>
+        <locationY>250</locationY>
+        <defaultConnector>
+            <targetReference>Screen_WarrantyClaim</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Warranty Claim</defaultConnectorLabel>
+        <rules>
+            <name>Rule_Return</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>RequestType</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Return</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Screen_ReturnDetails</targetReference>
+            </connector>
+            <label>Return</label>
+        </rules>
+    </decisions>
+
+    <!-- Return branch -->
+    <screens>
+        <name>Screen_ReturnDetails</name>
+        <label>Return Details</label>
+        <locationX>150</locationX>
+        <locationY>350</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>true</allowPause>
+        <connector>
+            <targetReference>Create_RMA_Request</targetReference>
+        </connector>
+        <fields>
+            <name>ReturnPolicyNote</name>
+            <fieldType>DisplayText</fieldType>
+            <fieldText>&lt;p&gt;Returns are accepted within 90 days of purchase, in any condition (subject to inspection), for a full refund to your original payment method. We cover return shipping.&lt;/p&gt;</fieldText>
+        </fields>
+        <fields>
+            <name>ReturnReason</name>
+            <fieldType>LargeTextArea</fieldType>
+            <dataType>String</dataType>
+            <isRequired>true</isRequired>
+            <fieldText>Reason for Return</fieldText>
+        </fields>
+    </screens>
+
+    <!-- Warranty claim branch -->
+    <screens>
+        <name>Screen_WarrantyClaim</name>
+        <label>Warranty Claim Details</label>
+        <locationX>-50</locationX>
+        <locationY>350</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>true</allowPause>
+        <connector>
+            <targetReference>Create_RMA_Request</targetReference>
+        </connector>
+        <fields>
+            <name>WarrantyPolicyNote</name>
+            <fieldType>DisplayText</fieldType>
+            <fieldText>&lt;p&gt;Our shovels carry a limited lifetime warranty against manufacturing defects for residential/personal use (commercial use is covered for a limited term). This warranty does not cover use as a pry bar or ice-breaking tool, use on surfaces other than intended, or any modification or unauthorized repair. Valid claims are remedied with a replacement.&lt;/p&gt;</fieldText>
+        </fields>
+        <fields>
+            <name>UsageType</name>
+            <choiceReferences>Choice_Residential</choiceReferences>
+            <choiceReferences>Choice_Commercial</choiceReferences>
+            <dataType>String</dataType>
+            <fieldType>RadioButtons</fieldType>
+            <isRequired>true</isRequired>
+            <fieldText>Is this shovel used residentially/personally, or commercially?</fieldText>
+        </fields>
+        <fields>
+            <name>DefectDescription</name>
+            <fieldType>LargeTextArea</fieldType>
+            <dataType>String</dataType>
+            <isRequired>true</isRequired>
+            <fieldText>Describe the Defect</fieldText>
+        </fields>
+    </screens>
+
+    <!-- Insert the RMA request record -->
+    <recordCreates>
+        <name>Create_RMA_Request</name>
+        <label>Create RMA Request</label>
+        <locationX>50</locationX>
+        <locationY>450</locationY>
+        <assignRecordIdToReference>varRmaRequestId</assignRecordIdToReference>
+        <connector>
+            <targetReference>Get_Product_Queue</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Request_Type__c</field>
+            <value>
+                <elementReference>RequestType</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>First_Name__c</field>
+            <value>
+                <elementReference>FirstName</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Last_Name__c</field>
+            <value>
+                <elementReference>LastName</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Email__c</field>
+            <value>
+                <elementReference>Email</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Phone__c</field>
+            <value>
+                <elementReference>Phone</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Shovel_Size__c</field>
+            <value>
+                <elementReference>ShovelSize</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Purchase_Date__c</field>
+            <value>
+                <elementReference>PurchaseDate</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Purchase_Location__c</field>
+            <value>
+                <elementReference>PurchaseLocation</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Usage_Type__c</field>
+            <value>
+                <elementReference>UsageType</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Return_Reason__c</field>
+            <value>
+                <elementReference>ReturnReason</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Defect_Description__c</field>
+            <value>
+                <elementReference>DefectDescription</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status__c</field>
+            <value>
+                <stringValue>New</stringValue>
+            </value>
+        </inputAssignments>
+        <object>RMA_Request__c</object>
+    </recordCreates>
+
+    <!-- Look up the Product Support Queue so we can hand agents a workable case -->
+    <recordLookups>
+        <name>Get_Product_Queue</name>
+        <label>Get Product Support Queue</label>
+        <locationX>50</locationX>
+        <locationY>500</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Create_Case_For_Request</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Queue</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Product_Support_Queue</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
+        <outputReference>varQueueRecord</outputReference>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>false</storeOutputAutomatically>
+    </recordLookups>
+
+    <!-- Create a case linked to the RMA request so agents have something to work -->
+    <recordCreates>
+        <name>Create_Case_For_Request</name>
+        <label>Create Case For Request</label>
+        <locationX>50</locationX>
+        <locationY>550</locationY>
+        <connector>
+            <targetReference>Screen_UploadEvidence</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <elementReference>CaseSubjectFormula</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <elementReference>CaseDescriptionFormula</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Issue_Area__c</field>
+            <value>
+                <elementReference>CaseIssueAreaFormula</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Origin</field>
+            <value>
+                <stringValue>Web</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>SuppliedEmail</field>
+            <value>
+                <elementReference>Email</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>SuppliedPhone</field>
+            <value>
+                <elementReference>Phone</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>SuppliedName</field>
+            <value>
+                <elementReference>CaseSuppliedNameFormula</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Related_RMA_Request__c</field>
+            <value>
+                <elementReference>varRmaRequestId</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>varQueueRecord.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Case</object>
+    </recordCreates>
+
+    <!-- Screen 3: optional receipt/photo upload, attached to the record just created -->
+    <screens>
+        <name>Screen_UploadEvidence</name>
+        <label>Upload Receipt / Photos</label>
+        <locationX>50</locationX>
+        <locationY>550</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>EvidenceUploadNote</name>
+            <fieldType>DisplayText</fieldType>
+            <fieldText>&lt;p&gt;Please attach your receipt (required for warranty claims) and, for warranty claims, a photo of the defect.&lt;/p&gt;</fieldText>
+        </fields>
+        <fields>
+            <name>EvidenceUpload</name>
+            <extensionName>flowruntime:fileUpload</extensionName>
+            <fieldType>ComponentInstance</fieldType>
+            <inputParameters>
+                <name>label</name>
+                <value>
+                    <stringValue>Upload Receipt / Photos</stringValue>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>recordId</name>
+                <value>
+                    <elementReference>varRmaRequestId</elementReference>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>isMultiple</name>
+                <value>
+                    <booleanValue>true</booleanValue>
+                </value>
+            </inputParameters>
+            <isRequired>false</isRequired>
+        </fields>
+        <fields>
+            <name>ConfirmationText</name>
+            <fieldType>DisplayText</fieldType>
+            <fieldText>&lt;p&gt;Thanks, {!FirstName}! Your request has been submitted. Our team will review it and follow up at {!Email}.&lt;/p&gt;</fieldText>
+        </fields>
+    </screens>
+
+    <choices>
+        <name>Choice_Return</name>
+        <choiceText>Return an Item</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>Return</stringValue>
+        </value>
+    </choices>
+    <choices>
+        <name>Choice_WarrantyClaim</name>
+        <choiceText>File a Warranty Claim</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>Warranty Claim</stringValue>
+        </value>
+    </choices>
+    <choices>
+        <name>Choice_Residential</name>
+        <choiceText>Residential / Personal Use</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>Residential</stringValue>
+        </value>
+    </choices>
+    <choices>
+        <name>Choice_Commercial</name>
+        <choiceText>Commercial / Business Use</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>Commercial</stringValue>
+        </value>
+    </choices>
+    <choices>
+        <name>Choice_14Inch</name>
+        <choiceText>14 Inch</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>14 Inch</stringValue>
+        </value>
+    </choices>
+    <choices>
+        <name>Choice_16Inch</name>
+        <choiceText>16 Inch</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>16 Inch</stringValue>
+        </value>
+    </choices>
+    <choices>
+        <name>Choice_18Inch</name>
+        <choiceText>18 Inch</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>18 Inch</stringValue>
+        </value>
+    </choices>
+    <choices>
+        <name>Choice_20Inch</name>
+        <choiceText>20 Inch</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>20 Inch</stringValue>
+        </value>
+    </choices>
+    <choices>
+        <name>Choice_Jumbo</name>
+        <choiceText>Jumbo</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>Jumbo</stringValue>
+        </value>
+    </choices>
+
+    <formulas>
+        <name>CaseSubjectFormula</name>
+        <dataType>String</dataType>
+        <expression>IF({!RequestType} = &quot;Return&quot;, &quot;Return Request - &quot; &amp; {!FirstName} &amp; &quot; &quot; &amp; {!LastName}, &quot;Warranty Claim - &quot; &amp; {!FirstName} &amp; &quot; &quot; &amp; {!LastName})</expression>
+    </formulas>
+    <formulas>
+        <name>CaseIssueAreaFormula</name>
+        <dataType>String</dataType>
+        <expression>IF({!RequestType} = &quot;Return&quot;, &quot;Return Request&quot;, &quot;Product Defect&quot;)</expression>
+    </formulas>
+    <formulas>
+        <name>CaseDescriptionFormula</name>
+        <dataType>String</dataType>
+        <expression>IF({!RequestType} = &quot;Return&quot;, {!ReturnReason}, {!DefectDescription})</expression>
+    </formulas>
+    <formulas>
+        <name>CaseSuppliedNameFormula</name>
+        <dataType>String</dataType>
+        <expression>{!FirstName} &amp; &quot; &quot; &amp; {!LastName}</expression>
+    </formulas>
+
+    <variables>
+        <name>varRmaRequestId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varQueueRecord</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Group</objectType>
+    </variables>
+</Flow>

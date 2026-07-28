@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>60.0</apiVersion>
+    <environments>Default</environments>
+    <interviewLabel>Snow Shovel Registration {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Snow Shovel Registration</label>
+    <processType>Flow</processType>
+    <status>Active</status>
+
+    <start>
+        <locationX>50</locationX>
+        <locationY>50</locationY>
+        <connector>
+            <targetReference>Screen_RegistrationDetails</targetReference>
+        </connector>
+    </start>
+
+    <!-- Screen 1: capture contact + purchase info -->
+    <screens>
+        <name>Screen_RegistrationDetails</name>
+        <label>Registration Details</label>
+        <locationX>50</locationX>
+        <locationY>150</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>true</allowPause>
+        <connector>
+            <targetReference>Create_Registration</targetReference>
+        </connector>
+        <fields>
+            <name>FirstName</name>
+            <fieldType>InputField</fieldType>
+            <dataType>String</dataType>
+            <isRequired>true</isRequired>
+            <fieldText>First Name</fieldText>
+        </fields>
+        <fields>
+            <name>LastName</name>
+            <fieldType>InputField</fieldType>
+            <dataType>String</dataType>
+            <isRequired>true</isRequired>
+            <fieldText>Last Name</fieldText>
+        </fields>
+        <fields>
+            <name>Email</name>
+            <fieldType>InputField</fieldType>
+            <dataType>String</dataType>
+            <isRequired>true</isRequired>
+            <fieldText>Email</fieldText>
+        </fields>
+        <fields>
+            <name>Phone</name>
+            <fieldType>InputField</fieldType>
+            <dataType>String</dataType>
+            <isRequired>true</isRequired>
+            <fieldText>Phone Number</fieldText>
+        </fields>
+        <fields>
+            <name>Company</name>
+            <fieldType>InputField</fieldType>
+            <dataType>String</dataType>
+            <isRequired>false</isRequired>
+            <fieldText>Company (if applicable)</fieldText>
+        </fields>
+        <fields>
+            <name>ShovelSize</name>
+            <choiceReferences>Choice_14Inch</choiceReferences>
+            <choiceReferences>Choice_16Inch</choiceReferences>
+            <choiceReferences>Choice_18Inch</choiceReferences>
+            <choiceReferences>Choice_20Inch</choiceReferences>
+            <choiceReferences>Choice_Jumbo</choiceReferences>
+            <dataType>String</dataType>
+            <fieldType>DropdownBox</fieldType>
+            <isRequired>true</isRequired>
+            <fieldText>Shovel Size</fieldText>
+        </fields>
+        <fields>
+            <name>PurchaseDate</name>
+            <fieldType>InputField</fieldType>
+            <dataType>Date</dataType>
+            <isRequired>true</isRequired>
+            <fieldText>Purchase Date</fieldText>
+        </fields>
+        <fields>
+            <name>PurchaseLocation</name>
+            <fieldType>InputField</fieldType>
+            <dataType>String</dataType>
+            <isRequired>true</isRequired>
+            <fieldText>Location of Purchase</fieldText>
+        </fields>
+    </screens>
+
+    <!-- Insert the registration record -->
+    <recordCreates>
+        <name>Create_Registration</name>
+        <label>Create Registration</label>
+        <locationX>50</locationX>
+        <locationY>250</locationY>
+        <assignRecordIdToReference>varRegistrationId</assignRecordIdToReference>
+        <connector>
+            <targetReference>Screen_UploadReceipt</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>First_Name__c</field>
+            <value>
+                <elementReference>FirstName</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Last_Name__c</field>
+            <value>
+                <elementReference>LastName</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Email__c</field>
+            <value>
+                <elementReference>Email</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Phone__c</field>
+            <value>
+                <elementReference>Phone</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Company__c</field>
+            <value>
+                <elementReference>Company</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Shovel_Size__c</field>
+            <value>
+                <elementReference>ShovelSize</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Purchase_Date__c</field>
+            <value>
+                <elementReference>PurchaseDate</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Purchase_Location__c</field>
+            <value>
+                <elementReference>PurchaseLocation</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Snow_Shovel_Registration__c</object>
+    </recordCreates>
+
+    <!-- Screen 2: optional receipt upload, attached to the record just created -->
+    <screens>
+        <name>Screen_UploadReceipt</name>
+        <label>Upload Receipt</label>
+        <locationX>50</locationX>
+        <locationY>350</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>ReceiptUpload</name>
+            <extensionName>flowruntime:fileUpload</extensionName>
+            <fieldType>ComponentInstance</fieldType>
+            <inputParameters>
+                <name>label</name>
+                <value>
+                    <stringValue>Upload Receipt (optional)</stringValue>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>recordId</name>
+                <value>
+                    <elementReference>varRegistrationId</elementReference>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>isMultiple</name>
+                <value>
+                    <booleanValue>false</booleanValue>
+                </value>
+            </inputParameters>
+            <isRequired>false</isRequired>
+        </fields>
+        <fields>
+            <name>ConfirmationText</name>
+            <fieldType>DisplayText</fieldType>
+            <fieldText>&lt;p&gt;Thanks, {!FirstName}! Your registration has been received.&lt;/p&gt;</fieldText>
+        </fields>
+    </screens>
+
+    <choices>
+        <name>Choice_14Inch</name>
+        <choiceText>14 Inch</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>14 Inch</stringValue>
+        </value>
+    </choices>
+    <choices>
+        <name>Choice_16Inch</name>
+        <choiceText>16 Inch</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>16 Inch</stringValue>
+        </value>
+    </choices>
+    <choices>
+        <name>Choice_18Inch</name>
+        <choiceText>18 Inch</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>18 Inch</stringValue>
+        </value>
+    </choices>
+    <choices>
+        <name>Choice_20Inch</name>
+        <choiceText>20 Inch</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>20 Inch</stringValue>
+        </value>
+    </choices>
+    <choices>
+        <name>Choice_Jumbo</name>
+        <choiceText>Jumbo</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>Jumbo</stringValue>
+        </value>
+    </choices>
+
+    <variables>
+        <name>varRegistrationId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>

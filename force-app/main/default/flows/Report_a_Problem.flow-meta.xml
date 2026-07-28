@@ -1,0 +1,334 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>60.0</apiVersion>
+    <environments>Default</environments>
+    <interviewLabel>Report a Problem {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Report a Problem</label>
+    <processType>Flow</processType>
+    <status>Active</status>
+
+    <start>
+        <locationX>50</locationX>
+        <locationY>50</locationY>
+        <connector>
+            <targetReference>Screen_ProblemDetails</targetReference>
+        </connector>
+    </start>
+
+    <!-- Screen 1: what's wrong + contact info -->
+    <screens>
+        <name>Screen_ProblemDetails</name>
+        <label>Report a Problem</label>
+        <locationX>50</locationX>
+        <locationY>150</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>true</allowPause>
+        <connector>
+            <targetReference>Decision_RouteQueue</targetReference>
+        </connector>
+        <fields>
+            <name>IssueArea</name>
+            <choiceReferences>Choice_ProductDefect</choiceReferences>
+            <choiceReferences>Choice_RegistrationPageIssue</choiceReferences>
+            <choiceReferences>Choice_RmaPageIssue</choiceReferences>
+            <choiceReferences>Choice_GeneralInquiry</choiceReferences>
+            <dataType>String</dataType>
+            <fieldType>RadioButtons</fieldType>
+            <isRequired>true</isRequired>
+            <fieldText>What's the problem with?</fieldText>
+        </fields>
+        <fields>
+            <name>FirstName</name>
+            <fieldType>InputField</fieldType>
+            <dataType>String</dataType>
+            <isRequired>true</isRequired>
+            <fieldText>First Name</fieldText>
+        </fields>
+        <fields>
+            <name>LastName</name>
+            <fieldType>InputField</fieldType>
+            <dataType>String</dataType>
+            <isRequired>true</isRequired>
+            <fieldText>Last Name</fieldText>
+        </fields>
+        <fields>
+            <name>Email</name>
+            <fieldType>InputField</fieldType>
+            <dataType>String</dataType>
+            <isRequired>true</isRequired>
+            <fieldText>Email</fieldText>
+        </fields>
+        <fields>
+            <name>Phone</name>
+            <fieldType>InputField</fieldType>
+            <dataType>String</dataType>
+            <isRequired>false</isRequired>
+            <fieldText>Phone Number (optional)</fieldText>
+        </fields>
+        <fields>
+            <name>Description</name>
+            <fieldType>LargeTextArea</fieldType>
+            <dataType>String</dataType>
+            <isRequired>true</isRequired>
+            <fieldText>Describe the problem</fieldText>
+        </fields>
+    </screens>
+
+    <!-- Route to the right support queue based on issue area -->
+    <decisions>
+        <name>Decision_RouteQueue</name>
+        <label>Route to Queue</label>
+        <locationX>50</locationX>
+        <locationY>250</locationY>
+        <defaultConnector>
+            <targetReference>Get_Product_Queue</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Product/General</defaultConnectorLabel>
+        <rules>
+            <name>Rule_WebIssue</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>IssueArea</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Registration Page Issue</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>IssueArea</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>RMA/Warranty Page Issue</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Web_Queue</targetReference>
+            </connector>
+            <label>Web/Form Issue</label>
+        </rules>
+    </decisions>
+
+    <recordLookups>
+        <name>Get_Web_Queue</name>
+        <label>Get Web Support Queue</label>
+        <locationX>150</locationX>
+        <locationY>350</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Create_Case</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Queue</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Web_Support_Queue</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
+        <outputReference>varQueueRecord</outputReference>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>false</storeOutputAutomatically>
+    </recordLookups>
+
+    <recordLookups>
+        <name>Get_Product_Queue</name>
+        <label>Get Product Support Queue</label>
+        <locationX>-50</locationX>
+        <locationY>350</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Create_Case</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Queue</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Product_Support_Queue</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
+        <outputReference>varQueueRecord</outputReference>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>false</storeOutputAutomatically>
+    </recordLookups>
+
+    <!-- Create the case, owned by whichever queue was resolved above -->
+    <recordCreates>
+        <name>Create_Case</name>
+        <label>Create Case</label>
+        <locationX>50</locationX>
+        <locationY>450</locationY>
+        <assignRecordIdToReference>varCaseId</assignRecordIdToReference>
+        <connector>
+            <targetReference>Screen_UploadScreenshot</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <elementReference>CaseSubjectFormula</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <elementReference>Description</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Issue_Area__c</field>
+            <value>
+                <elementReference>IssueArea</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Origin</field>
+            <value>
+                <stringValue>Web</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>SuppliedEmail</field>
+            <value>
+                <elementReference>Email</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>SuppliedPhone</field>
+            <value>
+                <elementReference>Phone</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>SuppliedName</field>
+            <value>
+                <elementReference>CaseSuppliedNameFormula</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>varQueueRecord.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Case</object>
+    </recordCreates>
+
+    <!-- Screen 2: optional screenshot upload, attached to the new case -->
+    <screens>
+        <name>Screen_UploadScreenshot</name>
+        <label>Upload a Screenshot</label>
+        <locationX>50</locationX>
+        <locationY>550</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>ScreenshotUpload</name>
+            <extensionName>flowruntime:fileUpload</extensionName>
+            <fieldType>ComponentInstance</fieldType>
+            <inputParameters>
+                <name>label</name>
+                <value>
+                    <stringValue>Upload a Screenshot (optional)</stringValue>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>recordId</name>
+                <value>
+                    <elementReference>varCaseId</elementReference>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>isMultiple</name>
+                <value>
+                    <booleanValue>true</booleanValue>
+                </value>
+            </inputParameters>
+            <isRequired>false</isRequired>
+        </fields>
+        <fields>
+            <name>ConfirmationText</name>
+            <fieldType>DisplayText</fieldType>
+            <fieldText>&lt;p&gt;Thanks, {!FirstName}! Your report has been submitted. Our team will follow up at {!Email}.&lt;/p&gt;</fieldText>
+        </fields>
+    </screens>
+
+    <choices>
+        <name>Choice_ProductDefect</name>
+        <choiceText>A problem with my shovel</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>Product Defect</stringValue>
+        </value>
+    </choices>
+    <choices>
+        <name>Choice_RegistrationPageIssue</name>
+        <choiceText>The registration page isn't working</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>Registration Page Issue</stringValue>
+        </value>
+    </choices>
+    <choices>
+        <name>Choice_RmaPageIssue</name>
+        <choiceText>The return/warranty page isn't working</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>RMA/Warranty Page Issue</stringValue>
+        </value>
+    </choices>
+    <choices>
+        <name>Choice_GeneralInquiry</name>
+        <choiceText>Something else</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>General Inquiry</stringValue>
+        </value>
+    </choices>
+
+    <formulas>
+        <name>CaseSubjectFormula</name>
+        <dataType>String</dataType>
+        <expression>{!IssueArea} &amp; &quot; - &quot; &amp; {!FirstName} &amp; &quot; &quot; &amp; {!LastName}</expression>
+    </formulas>
+    <formulas>
+        <name>CaseSuppliedNameFormula</name>
+        <dataType>String</dataType>
+        <expression>{!FirstName} &amp; &quot; &quot; &amp; {!LastName}</expression>
+    </formulas>
+
+    <variables>
+        <name>varQueueRecord</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Group</objectType>
+    </variables>
+    <variables>
+        <name>varCaseId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>
