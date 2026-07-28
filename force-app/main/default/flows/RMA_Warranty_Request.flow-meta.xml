@@ -188,7 +188,7 @@
         <locationY>450</locationY>
         <assignRecordIdToReference>varRmaRequestId</assignRecordIdToReference>
         <connector>
-            <targetReference>Screen_UploadEvidence</targetReference>
+            <targetReference>Get_Product_Queue</targetReference>
         </connector>
         <inputAssignments>
             <field>Request_Type__c</field>
@@ -263,6 +263,104 @@
             </value>
         </inputAssignments>
         <object>RMA_Request__c</object>
+    </recordCreates>
+
+    <!-- Look up the Product Support Queue so we can hand agents a workable case -->
+    <recordLookups>
+        <name>Get_Product_Queue</name>
+        <label>Get Product Support Queue</label>
+        <locationX>50</locationX>
+        <locationY>500</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Create_Case_For_Request</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Queue</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Product_Support_Queue</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
+        <outputReference>varQueueRecord</outputReference>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>false</storeOutputAutomatically>
+    </recordLookups>
+
+    <!-- Create a case linked to the RMA request so agents have something to work -->
+    <recordCreates>
+        <name>Create_Case_For_Request</name>
+        <label>Create Case For Request</label>
+        <locationX>50</locationX>
+        <locationY>550</locationY>
+        <connector>
+            <targetReference>Screen_UploadEvidence</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <elementReference>CaseSubjectFormula</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <elementReference>CaseDescriptionFormula</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Issue_Area__c</field>
+            <value>
+                <elementReference>CaseIssueAreaFormula</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Origin</field>
+            <value>
+                <stringValue>Web</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>SuppliedEmail</field>
+            <value>
+                <elementReference>Email</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>SuppliedPhone</field>
+            <value>
+                <elementReference>Phone</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>SuppliedName</field>
+            <value>
+                <elementReference>CaseSuppliedNameFormula</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Related_RMA_Request__c</field>
+            <value>
+                <elementReference>varRmaRequestId</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>varQueueRecord.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Case</object>
     </recordCreates>
 
     <!-- Screen 3: optional receipt/photo upload, attached to the record just created -->
@@ -383,11 +481,40 @@
         </value>
     </choices>
 
+    <formulas>
+        <name>CaseSubjectFormula</name>
+        <dataType>String</dataType>
+        <expression>IF({!RequestType} = &quot;Return&quot;, &quot;Return Request - &quot; &amp; {!FirstName} &amp; &quot; &quot; &amp; {!LastName}, &quot;Warranty Claim - &quot; &amp; {!FirstName} &amp; &quot; &quot; &amp; {!LastName})</expression>
+    </formulas>
+    <formulas>
+        <name>CaseIssueAreaFormula</name>
+        <dataType>String</dataType>
+        <expression>IF({!RequestType} = &quot;Return&quot;, &quot;Return Request&quot;, &quot;Product Defect&quot;)</expression>
+    </formulas>
+    <formulas>
+        <name>CaseDescriptionFormula</name>
+        <dataType>String</dataType>
+        <expression>IF({!RequestType} = &quot;Return&quot;, {!ReturnReason}, {!DefectDescription})</expression>
+    </formulas>
+    <formulas>
+        <name>CaseSuppliedNameFormula</name>
+        <dataType>String</dataType>
+        <expression>{!FirstName} &amp; &quot; &quot; &amp; {!LastName}</expression>
+    </formulas>
+
     <variables>
         <name>varRmaRequestId</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
         <isInput>false</isInput>
         <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varQueueRecord</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Group</objectType>
     </variables>
 </Flow>

@@ -39,6 +39,44 @@ Salesforce metadata (Salesforce DX format) for the snow shovel lead/registration
   the website or pasted into an Experience Cloud CMS page. Two items in it are marked as
   assumptions pending your confirmation (see below).
 
+### Case system (for agents)
+
+Standard Salesforce Case management, extended rather than reconfigured, so nothing here can
+overwrite config your org may already have:
+
+- **Case fields** (`force-app/main/default/objects/Case/fields/`) — `Issue_Area__c`, a new
+  picklist (Product Defect, Return Request, Registration Page Issue, RMA/Warranty Page Issue,
+  General Inquiry) used for routing and reporting. It's deliberately a new field rather than a
+  reuse of the standard `Type`/`Origin` picklists, since those are org-wide `StandardValueSet`
+  metadata and redeploying one blindly can wipe out values your org already uses. Also adds
+  `Related_RMA_Request__c` and `Related_Registration__c` lookups so agents can jump straight to
+  the source record from a case.
+- **Record Types** (`force-app/main/default/objects/Case/recordTypes/`) — `Product_Issue` and
+  `Website_Form_Issue`, available for agents to select/reclassify with. The intake flows below
+  don't set these automatically (see manual steps — doing so requires the flow's running user's
+  profile to have the record type assigned, which isn't guaranteed without a sandbox to verify).
+- **Queues** (`force-app/main/default/queues/`) — `Product_Support_Queue` and
+  `Web_Support_Queue`.
+- **Assignment Rule** (`force-app/main/default/assignmentRules/Case.assignmentRules-meta.xml`) —
+  routes by `Issue_Area__c` to the matching queue. Both intake flows below set `OwnerId`
+  directly (more reliable from a Flow than invoking assignment rules), so this rule mainly
+  exists for any future channel (Web-to-Case, Email-to-Case, manual "reassign") that relies on
+  it.
+- **Report a Problem form** (`force-app/main/default/flows/Report_a_Problem.flow-meta.xml`) —
+  new public Screen Flow, no Apex: customer picks what's wrong (shovel problem, registration
+  page issue, RMA/warranty page issue, or something else), gives contact info and a
+  description, and can attach a screenshot. The flow looks up the right queue by
+  `DeveloperName` and creates a `Case` owned by it.
+- **RMA/Warranty flow now creates a Case too** — `RMA_Warranty_Request.flow-meta.xml` was
+  updated so that after the `RMA_Request__c` record is created, it also creates a linked `Case`
+  (Subject/Description/Issue Area computed from which branch the customer took), owned by
+  `Product_Support_Queue`, via `Related_RMA_Request__c`. Every return or warranty submission is
+  now something an agent can actually see and work.
+- **Permission sets** — `Case_Intake_Guest_Access` (Case create + field edit, for the guest
+  users running the two flows above) and `Case_Support_Agent` (assign to your support agents:
+  visibility into the new Case fields plus read access to `Snow_Shovel_Registration__c` and
+  edit access to `RMA_Request__c` for cross-reference/status updates).
+
 ## Deploying
 
 This is nothing more than metadata sitting in git — it has not been deployed to any Salesforce
@@ -83,3 +121,22 @@ sf project deploy start --source-dir force-app --target-org <your-org-alias>
   you also want the return policy (90-day window, any-condition returns, full refund, free
   return shipping) written up as its own customer-facing page rather than just the in-flow
   copy on the Return branch, let me know and I'll add it.
+- **Expose the Report a Problem form publicly**: same pattern as the other two — add the
+  `Report_a_Problem` flow to an Experience Cloud page, and assign `Case_Intake_Guest_Access`
+  (plus Files "Create" access) to the guest user.
+- **Assign agents to the queues**: queue *membership* (which users/roles/groups belong to
+  `Product_Support_Queue` and `Web_Support_Queue`) isn't something this metadata sets — add your
+  agents to each queue in Setup → Queues.
+- **Assign `Case_Support_Agent` to your support agents** so they can see `Issue_Area__c`,
+  `Related_RMA_Request__c`, `Related_Registration__c`, and the RMA/registration fields
+  referenced from a case.
+- **Verify guest access to the Group (queue) lookup in a sandbox first**: both intake flows
+  query the standard `Group` object to find a queue's Id by `DeveloperName`. This is a common,
+  well-supported Flow pattern, but guest-user visibility into standard objects can have
+  org-specific quirks — confirm the queue lookup actually resolves (rather than silently
+  leaving the case unowned) before promoting to production.
+- **If you want Record Types auto-assigned by the flows**: right now `Product_Issue` and
+  `Website_Form_Issue` exist for agents to use manually, but the intake flows don't set them.
+  Wiring that up is a small addition (a Get Records lookup on `RecordType` by `DeveloperName`,
+  same pattern as the queue lookups) — just make sure the record type is assigned to whichever
+  profile the flow runs as first, or record creation will fail.
